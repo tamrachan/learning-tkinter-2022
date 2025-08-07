@@ -1,0 +1,112 @@
+from tkinter import * 
+from PIL import ImageTk,Image
+import sqlite3
+
+root = Tk()
+root.title('CS summer programming')
+root.iconbitmap('C:/Users/tamra/OneDrive/Documents/Python GUI/Images/btg-logo.ico')
+root.geometry("400x400")
+
+conn = sqlite3.connect('address_book.db')
+c = conn.cursor()
+
+def delete():
+	conn = sqlite3.connect('address_book.db')
+	c = conn.cursor()
+	c.execute("DELETE from addresses WHERE oid = " + delete_box.get())
+	delete_box.delete(0, END)
+	conn.commit()
+	conn.close()
+
+def submit():
+	conn = sqlite3.connect('address_book.db')
+	c = conn.cursor() 
+	
+	c.execute("INSERT INTO addresses VALUES (:f_name, :l_name, :address, :city, :country, :postcode)",
+		{
+			'f_name': f_name.get(),
+			'l_name': l_name.get(),
+			'address': address.get(),
+			'city': city.get(),
+			'country': country.get(),
+			'postcode': postcode.get()
+		})
+
+	conn.commit()
+	conn.close()
+	f_name.delete(0, END)
+	l_name.delete(0, END)
+	address.delete(0, END)
+	city.delete(0, END)
+	country.delete(0, END)
+	postcode.delete(0, END)
+
+#Query function
+def query():
+	conn = sqlite3.connect('address_book.db')
+	c = conn.cursor()
+
+	#Query the database, oid is the unique identifier like MAC address
+	c.execute("SELECT *, oid FROM addresses")
+	records = c.fetchall() #can also do fetchone or fetchmany(num)
+
+	#Loop through results
+	print_records = ''
+	for record in records:
+		print_records += str(record[0]) + " " + str(record[1]) + "\n" #Record[0] is first name
+
+	query_label = Label(root, text=print_records)
+	query_label.grid(row=12, column=0, columnspan=2)
+	conn.commit()
+	conn.close()
+
+
+
+f_name = Entry(root, width=30)
+f_name.grid(row=0, column=1, padx=20)
+l_name = Entry(root, width=30)
+l_name.grid(row=1, column=1)
+address = Entry(root, width=30)
+address.grid(row=2, column=1)
+city = Entry(root, width=30)
+city.grid(row=3, column=1)
+country = Entry(root, width=30)
+country.grid(row=4, column=1)
+postcode = Entry(root, width=30)
+postcode.grid(row=5, column=1)
+delete_box = Entry(root, width=30)
+delete_box.grid(row=9, column=1, pady=5)
+
+
+f_name_label = Label(root, text="First Name")
+f_name_label.grid(row=0, column=0)
+l_name_label = Label(root, text="Last Name")
+l_name_label.grid(row=1, column=0)
+address_label = Label(root, text="Address")
+address_label.grid(row=2, column=0)
+city_label = Label(root, text="City")
+city_label.grid(row=3, column=0)
+country_label = Label(root, text="Country")
+country_label.grid(row=4, column=0)
+postcode_label = Label(root, text="Postcode")
+postcode_label.grid(row=5, column=0)
+delete_box_label = Label(root, text="Delete ID")
+delete_box_label.grid(row=9, column=0, pady=5)
+
+
+submit_btn = Button(root, text="Add Record To Database", command=submit)
+submit_btn.grid(row=6, column=0, columnspan=2, pady=10, padx=10, ipadx=100)
+
+#Create a query button
+query_btn = Button(root, text="Show Record", command=query)
+query_btn.grid(row=7, column=0, columnspan=2, pady=10, padx=10, ipadx=130)
+
+#Create a delete button
+delete_btn = Button(root, text="Delete Record", command=delete)
+delete_btn.grid(row=10, column=0, columnspan=2, pady=10, padx=10, ipadx=131)
+
+
+conn.commit()
+conn.close()
+
+root.mainloop()
